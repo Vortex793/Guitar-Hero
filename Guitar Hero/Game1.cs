@@ -10,6 +10,7 @@ namespace Guitar_Hero
         private SpriteBatch _spriteBatch;
         private Highway highway;
 
+        Texture2D highwayTexture;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -19,7 +20,6 @@ namespace Guitar_Hero
             _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
             _graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
 
-
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
         }
@@ -28,6 +28,7 @@ namespace Guitar_Hero
         {
             // TODO: Add your initialization logic here
             _graphics.ApplyChanges();
+            //Highway highway = new Highway(highwayTexture);
 
             base.Initialize();
         }
@@ -38,11 +39,10 @@ namespace Guitar_Hero
 
             // TODO: use this.Content to load your game content here
 
-            
+            highwayTexture = Content.Load<Texture2D>("spiderHighway");
 
-            highway = new Highway();
-
-            highway.LoadContent(GraphicsDevice);
+            highway = new Highway(highwayTexture);
+            //highway.LoadContent(GraphicsDevice);
         }
 
         protected override void Update(GameTime gameTime)

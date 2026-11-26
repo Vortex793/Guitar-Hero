@@ -10,8 +10,11 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Guitar_Hero
 {
-    internal class Highway
+    public class Highway
     {
+
+        private Texture2D _highwayTexture;
+
         private Vector2 topLeft = new Vector2(450, 100);
 
         private Vector2 topRight = new Vector2(750, 100);
@@ -27,7 +30,10 @@ namespace Guitar_Hero
 
 
 
-
+        public Highway(Texture2D highwayTexture)
+        {
+            _highwayTexture = highwayTexture;
+        }
 
 
         public void LoadContent(GraphicsDevice graphicsDevice)
@@ -58,46 +64,53 @@ namespace Guitar_Hero
                 0f
             );
         }
+
         public void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Begin();
+            spriteBatch.Begin(
+                samplerState: SamplerState.LinearClamp
+            );
 
-            for (int i = 0; i <= 100; i++)
+            int strips = 100;
+
+            for (int i = 0; i < strips; i++)
             {
-                float amount = i / 100f;
+                float amount1 = i / (float)strips;
+                float amount2 = (i + 1) / (float)strips;
 
-                Vector2 left = Vector2.Lerp(topLeft, bottomLeft, amount);
-                Vector2 right = Vector2.Lerp(topRight, bottomRight, amount);
+                Vector2 left1 = Vector2.Lerp(topLeft, bottomLeft, amount1);
+                Vector2 right1 = Vector2.Lerp(topRight, bottomRight, amount1);
 
-                DrawLine(spriteBatch, left, right, Color.DarkSlateGray, 5f);
+                Vector2 left2 = Vector2.Lerp(topLeft, bottomLeft, amount2);
+                Vector2 right2 = Vector2.Lerp(topRight, bottomRight, amount2);
 
+                float width = Vector2.Distance(left1, right1);
+                float height = Vector2.Distance(left1, left2);
+
+                Rectangle source = new Rectangle(
+                    0,
+                    (int)(amount1 * _highwayTexture.Height),
+                    _highwayTexture.Width,
+                    Math.Max(1, (int)(amount2 * _highwayTexture.Height) -
+                                 (int)(amount1 * _highwayTexture.Height))
+                );
+
+                Rectangle destination = new Rectangle(
+                    (int)left1.X,
+                    (int)left1.Y,
+                    (int)width,
+                    (int)height + 1
+                );
+
+                spriteBatch.Draw(
+                    _highwayTexture,
+                    destination,
+                    source,
+                    Color.White
+                );
             }
 
-            for (int i = 0; i <= 5; i++)
-            {
-                float amount = i / 5f;
-                Vector2 start = Vector2.Lerp(topLeft, topRight, amount);
-                Vector2 end = Vector2.Lerp(bottomLeft, bottomRight, amount);
-                DrawLine(spriteBatch, start, end, Color.LightGray, 2f);
-
-            }
-
-            for (int i = 1; i <= 9; i++)
-            {
-                float amount = i / 10f;
-
-                Vector2 left = Vector2.Lerp(
-                    topLeft, bottomLeft, amount);
-
-                Vector2 right = Vector2.Lerp(
-                    topRight, bottomRight, amount);
-
-                DrawLine(spriteBatch, left, right,
-                    Color.Gray, 2f);
-            }
             spriteBatch.End();
-
-
         }
     }
 }
