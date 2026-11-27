@@ -13,8 +13,11 @@ namespace Guitar_Hero
     public class Highway
     {
 
-        private int fretButtonWidth = 80;
-        private int fretButtonHeight = 80;
+        private int[] fretRows = new int[5];
+
+        
+        private int fretButtonWidth = 175;
+        private int fretButtonHeight = 85;
 
         private float fretOffsetY = 60f;
         private float fretSpacing = 1f;
@@ -80,6 +83,28 @@ namespace Guitar_Hero
                 0f
             );
         }
+
+        public void SetPosition(Viewport viewport)
+        {
+            float screenWidth = viewport.Width;
+            float screenHeight = viewport.Height;
+
+            float highwayTopWidth = screenWidth * 0.20f;
+            float highwayBottomWidth = screenWidth * 0.45f;
+            float highwayHeight = screenHeight * 0.75f;
+
+            float centreX = screenWidth / 2f;
+
+            float topY = screenHeight * 0.18f;
+
+            float bottomY = topY + highwayHeight;
+
+            topLeft = new Vector2(centreX - highwayTopWidth / 2f, topY);
+            topRight = new Vector2(centreX + highwayTopWidth / 2f, topY);
+            bottomLeft = new Vector2(centreX - highwayBottomWidth / 2f, bottomY);
+            bottomRight = new Vector2(centreX + highwayBottomWidth / 2f, bottomY);
+
+        }
         private void DrawFrets(SpriteBatch spriteBatch)
         {
             for (int i = 0; i < 5; i++)
@@ -87,8 +112,6 @@ namespace Guitar_Hero
                 // Find the centre of each lane
                 float amount = (i + 0.5f) / 5f;
 
-                // Adjust spacing between the buttons
-                float fretSpacing = 0.95f;
                 amount = 0.5f + (amount - 0.5f) * fretSpacing;
 
                 float x = MathHelper.Lerp(
@@ -97,32 +120,33 @@ namespace Guitar_Hero
                     amount
                 );
 
-                // Position and size of the fret button
-                int fretWidth = 135;
-                int fretHeight = 100;
-                float fretOffsetY = 75f;
-
+                // Calculate button position
                 Rectangle fretRect = new Rectangle(
-                    (int)(x - fretWidth / 2f),
+                    (int)(x - fretButtonWidth / 2f),
                     (int)(bottomLeft.Y - fretOffsetY),
-                    fretWidth,
-                    fretHeight
+                    fretButtonWidth,
+                    fretButtonHeight
                 );
 
-                // Select the correct column and row
+                // Select the correct spritesheet column
                 int column = i;
-                int row = 0;
+
+                // Select the current animation/state row
+                int row = fretRows[i];
+
+                int sourceX = column * _fretSheet.Width / columns;
+                int sourceY = row * _fretSheet.Height / rows;
+
+                int sourceRight = (column + 1) * _fretSheet.Width / columns;
+                int sourceBottom = (row + 1) * _fretSheet.Height / rows;
 
                 Rectangle sourceRect = new Rectangle(
-                    column * _fretSheet.Width / columns,
-                    row * _fretSheet.Height / rows,
-                    (column + 1) * _fretSheet.Width / columns
-                        - column * _fretSheet.Width / columns,
-                    (row + 1) * _fretSheet.Height / rows
-                        - row * _fretSheet.Height / rows
+                    sourceX,
+                    sourceY,
+                    sourceRight - sourceX,
+                    sourceBottom - sourceY
                 );
 
-                // Draw the selected button
                 spriteBatch.Draw(
                     _fretSheet,
                     fretRect,

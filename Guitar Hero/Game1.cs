@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
+
 namespace Guitar_Hero
 {
     public class Game1 : Game
@@ -15,6 +16,9 @@ namespace Guitar_Hero
         Texture2D[] fretTextures = new Texture2D[5];
 
         Texture2D fretSheet;
+
+        Texture2D ghScreenshot;
+        Rectangle window;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -34,6 +38,7 @@ namespace Guitar_Hero
             _graphics.ApplyChanges();
             //Highway highway = new Highway(highwayTexture);
 
+            window = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
             base.Initialize();
         }
 
@@ -52,9 +57,13 @@ namespace Guitar_Hero
             //fretTextures[3] = Content.Load<Texture2D>("BlueFret");
             //fretTextures[4] = Content.Load<Texture2D>("OrangeFret");
 
+            ghScreenshot = Content.Load<Texture2D>("ghScreenshot2");
+
             highway = new Highway(highwayTexture, fretSheet);
             
             highway.LoadContent(GraphicsDevice);
+
+            highway.SetPosition(GraphicsDevice.Viewport);
 
 
         }
@@ -74,6 +83,12 @@ namespace Guitar_Hero
             GraphicsDevice.Clear(Color.Blue);
 
             // TODO: Add your drawing code here
+            
+            _spriteBatch.Begin();
+
+            _spriteBatch.Draw(ghScreenshot, window, Color.White);
+
+            _spriteBatch.End();
             highway.Draw(_spriteBatch);
             base.Draw(gameTime);
         }
