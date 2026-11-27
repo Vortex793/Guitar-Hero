@@ -11,6 +11,10 @@ namespace Guitar_Hero
         private Highway highway;
 
         Texture2D highwayTexture;
+
+        Texture2D[] fretTextures = new Texture2D[5];
+
+        Texture2D fretSheet;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -41,8 +45,18 @@ namespace Guitar_Hero
 
             highwayTexture = Content.Load<Texture2D>("spiderHighway");
 
-            highway = new Highway(highwayTexture);
-            //highway.LoadContent(GraphicsDevice);
+            fretSheet = Content.Load<Texture2D>("fretSheet");
+            //fretTextures[0] = Content.Load<Texture2D>("GreenFret");
+            //fretTextures[1] = Content.Load<Texture2D>("RedFret");
+            //fretTextures[2] = Content.Load<Texture2D>("YellowFret");
+            //fretTextures[3] = Content.Load<Texture2D>("BlueFret");
+            //fretTextures[4] = Content.Load<Texture2D>("OrangeFret");
+
+            highway = new Highway(highwayTexture, fretSheet);
+            
+            highway.LoadContent(GraphicsDevice);
+
+
         }
 
         protected override void Update(GameTime gameTime)
@@ -57,7 +71,7 @@ namespace Guitar_Hero
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.CornflowerBlue);
+            GraphicsDevice.Clear(Color.Blue);
 
             // TODO: Add your drawing code here
             highway.Draw(_spriteBatch);

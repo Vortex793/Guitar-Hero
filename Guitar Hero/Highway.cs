@@ -13,26 +13,38 @@ namespace Guitar_Hero
     public class Highway
     {
 
+        private int fretButtonWidth = 80;
+        private int fretButtonHeight = 80;
+
+        private float fretOffsetY = 60f;
+        private float fretSpacing = 1f;
+
+        private int columns = 5;
+        private int rows = 3;
+
+        private int buttonWidth;
+        private int buttonHeight;
+
         private Texture2D _highwayTexture;
+        private Texture2D _fretSheet;
 
         private Vector2 topLeft = new Vector2(450, 100);
-
         private Vector2 topRight = new Vector2(750, 100);
 
         private Vector2 bottomLeft = new Vector2(250, 650);
-
         private Vector2 bottomRight = new Vector2(950, 650);
 
-
+        
         //private BasicEffect effect;
 
         private Texture2D pixel;
 
+    
 
-
-        public Highway(Texture2D highwayTexture)
+        public Highway(Texture2D highwayTexture, Texture2D fretSheet)
         {
             _highwayTexture = highwayTexture;
+            _fretSheet = fretSheet;
         }
 
 
@@ -41,6 +53,10 @@ namespace Guitar_Hero
             pixel = new Texture2D(graphicsDevice, 1, 1);
 
             pixel.SetData(new[] { Color.White });
+
+            buttonWidth = _fretSheet.Width / columns;
+            buttonHeight = _fretSheet.Height / rows;
+
         }
 
         private void DrawLine(SpriteBatch spriteBatch, Vector2 start, Vector2 end, Color color, float thickness)
@@ -64,7 +80,57 @@ namespace Guitar_Hero
                 0f
             );
         }
+        private void DrawFrets(SpriteBatch spriteBatch)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                // Find the centre of each lane
+                float amount = (i + 0.5f) / 5f;
 
+                // Adjust spacing between the buttons
+                float fretSpacing = 0.95f;
+                amount = 0.5f + (amount - 0.5f) * fretSpacing;
+
+                float x = MathHelper.Lerp(
+                    bottomLeft.X,
+                    bottomRight.X,
+                    amount
+                );
+
+                // Position and size of the fret button
+                int fretWidth = 135;
+                int fretHeight = 100;
+                float fretOffsetY = 75f;
+
+                Rectangle fretRect = new Rectangle(
+                    (int)(x - fretWidth / 2f),
+                    (int)(bottomLeft.Y - fretOffsetY),
+                    fretWidth,
+                    fretHeight
+                );
+
+                // Select the correct column and row
+                int column = i;
+                int row = 0;
+
+                Rectangle sourceRect = new Rectangle(
+                    column * _fretSheet.Width / columns,
+                    row * _fretSheet.Height / rows,
+                    (column + 1) * _fretSheet.Width / columns
+                        - column * _fretSheet.Width / columns,
+                    (row + 1) * _fretSheet.Height / rows
+                        - row * _fretSheet.Height / rows
+                );
+
+                // Draw the selected button
+                spriteBatch.Draw(
+                    _fretSheet,
+                    fretRect,
+                    sourceRect,
+                    Color.White
+                );
+            }
+        }
         public void Draw(SpriteBatch spriteBatch)
         {
             spriteBatch.Begin(
@@ -110,6 +176,7 @@ namespace Guitar_Hero
                 );
             }
 
+            DrawFrets(spriteBatch);
             spriteBatch.End();
         }
     }
