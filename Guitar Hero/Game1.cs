@@ -74,7 +74,7 @@ namespace Guitar_Hero
                 Exit();
 
             // TODO: Add your update logic here
-
+            highway.Update(gameTime);
             base.Update(gameTime);
         }
 
@@ -94,3 +94,4 @@ namespace Guitar_Hero
         }
     }
 }
+                                                                               

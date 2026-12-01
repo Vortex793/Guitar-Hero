@@ -15,9 +15,10 @@ namespace Guitar_Hero
 
         private int[] fretRows = new int[5];
 
-        
-        private int fretButtonWidth = 175;
-        private int fretButtonHeight = 85;
+        private Viewport viewport;
+
+        private int fretButtonWidth = 100;
+        private int fretButtonHeight = 102;
 
         private float fretOffsetY = 60f;
         private float fretSpacing = 1f;
@@ -27,6 +28,9 @@ namespace Guitar_Hero
 
         private int buttonWidth;
         private int buttonHeight;
+
+        private float scrollPosition = 0f;
+        private float scrollSpeed = -300f;
 
         private Texture2D _highwayTexture;
         private Texture2D _fretSheet;
@@ -61,7 +65,17 @@ namespace Guitar_Hero
             buttonHeight = _fretSheet.Height / rows;
 
         }
+        public void Update(GameTime gameTime)
+        {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
+            scrollPosition += scrollSpeed * deltaTime;
+
+            if (scrollPosition >= _highwayTexture.Height)
+            {
+                scrollPosition = 0f;
+            }
+        }
         private void DrawLine(SpriteBatch spriteBatch, Vector2 start, Vector2 end, Color color, float thickness)
         {
             float length = Vector2.Distance(start, end);
@@ -86,88 +100,109 @@ namespace Guitar_Hero
 
         public void SetPosition(Viewport viewport)
         {
+            this.viewport = viewport;
             float screenWidth = viewport.Width;
             float screenHeight = viewport.Height;
 
-            float highwayTopWidth = screenWidth * 0.20f;
-            float highwayBottomWidth = screenWidth * 0.45f;
-            float highwayHeight = screenHeight * 0.75f;
-
             float centreX = screenWidth / 2f;
 
-            float topY = screenHeight * 0.18f;
+           
+            float topY = screenHeight * 0.43f;
 
-            float bottomY = topY + highwayHeight;
+           
+            float bottomY = screenHeight;
+
+           
+            float highwayTopWidth = screenWidth * 0.14f;
+            float highwayBottomWidth = screenWidth * 0.46f;
 
             topLeft = new Vector2(centreX - highwayTopWidth / 2f, topY);
-            topRight = new Vector2(centreX + highwayTopWidth / 2f, topY);
-            bottomLeft = new Vector2(centreX - highwayBottomWidth / 2f, bottomY);
-            bottomRight = new Vector2(centreX + highwayBottomWidth / 2f, bottomY);
 
+            topRight = new Vector2(centreX + highwayTopWidth / 2f, topY );
+
+            bottomLeft = new Vector2(
+                centreX - highwayBottomWidth / 2f,
+                bottomY
+            );
+
+            bottomRight = new Vector2(
+                centreX + highwayBottomWidth / 2f,
+                bottomY
+            );
         }
         private void DrawFrets(SpriteBatch spriteBatch)
         {
+            // Vertical position of the fret buttons
+            float fretY = viewport.Height * 0.885f;
+
+            // Find how far down the highway the buttons are
+            float amountY = (fretY - topLeft.Y) /
+                            (bottomLeft.Y - topLeft.Y);
+
+            // Calculate highway edges at this height
+            float leftX = MathHelper.Lerp(
+                topLeft.X,
+                bottomLeft.X,
+                amountY
+            );
+
+            float rightX = MathHelper.Lerp(
+                topRight.X,
+                bottomRight.X,
+                amountY
+            );
+
+            // Scale button dimensions with screen resolution
+            float buttonWidth = viewport.Width * 0.075f;
+            float buttonHeight = viewport.Height * 0.06f;
+
+            int sourceButtonWidth = _fretSheet.Width / columns;
+            int sourceButtonHeight = _fretSheet.Height / rows;
+
             for (int i = 0; i < 5; i++)
             {
                 // Find the centre of each lane
-                float amount = (i + 0.5f) / 5f;
-
-                amount = 0.5f + (amount - 0.5f) * fretSpacing;
+                float laneAmount = (i + 0.5f) / 5f;
 
                 float x = MathHelper.Lerp(
-                    bottomLeft.X,
-                    bottomRight.X,
-                    amount
+                    leftX,
+                    rightX,
+                    laneAmount
                 );
 
-                // Calculate button position
                 Rectangle fretRect = new Rectangle(
-                    (int)(x - fretButtonWidth / 2f),
-                    (int)(bottomLeft.Y - fretOffsetY),
-                    fretButtonWidth,
-                    fretButtonHeight
+                    (int)(x - buttonWidth / 2f),
+                    (int)(fretY - buttonHeight / 2f),
+                    (int)buttonWidth,
+                    (int)buttonHeight
                 );
 
-                // Select the correct spritesheet column
+                // Select spritesheet column and row
                 int column = i;
-
-                // Select the current animation/state row
                 int row = fretRows[i];
 
-                int sourceX = column * _fretSheet.Width / columns;
-                int sourceY = row * _fretSheet.Height / rows;
+                Rectangle sourceRect = new Rectangle(column * sourceButtonWidth, row * sourceButtonHeight, sourceButtonWidth, sourceButtonHeight);
 
-                int sourceRight = (column + 1) * _fretSheet.Width / columns;
-                int sourceBottom = (row + 1) * _fretSheet.Height / rows;
-
-                Rectangle sourceRect = new Rectangle(
-                    sourceX,
-                    sourceY,
-                    sourceRight - sourceX,
-                    sourceBottom - sourceY
-                );
-
-                spriteBatch.Draw(
-                    _fretSheet,
-                    fretRect,
-                    sourceRect,
-                    Color.White
-                );
+                spriteBatch.Draw(_fretSheet, fretRect, sourceRect, Color.White);
             }
         }
+
+
         public void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Begin(
-                samplerState: SamplerState.LinearClamp
-            );
+            spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
 
             int strips = 100;
+
+            int textureHeight = _highwayTexture.Height;
+            int textureWidth = _highwayTexture.Width;
 
             for (int i = 0; i < strips; i++)
             {
                 float amount1 = i / (float)strips;
                 float amount2 = (i + 1) / (float)strips;
 
+                // Calculate trapezoid positions
                 Vector2 left1 = Vector2.Lerp(topLeft, bottomLeft, amount1);
                 Vector2 right1 = Vector2.Lerp(topRight, bottomRight, amount1);
 
@@ -177,12 +212,26 @@ namespace Guitar_Hero
                 float width = Vector2.Distance(left1, right1);
                 float height = Vector2.Distance(left1, left2);
 
+                // Calculate scrolling texture coordinates
+                int sourceY = (int)(amount1 * textureHeight + scrollPosition) % textureHeight;
+
+                int sourceHeight = Math.Max(
+                    1,
+                    (int)(amount2 * textureHeight) -
+                    (int)(amount1 * textureHeight)
+                );
+
+                // Prevent source rectangle from going outside the texture
+                if (sourceY + sourceHeight > textureHeight)
+                {
+                    sourceHeight = textureHeight - sourceY;
+                }
+
                 Rectangle source = new Rectangle(
                     0,
-                    (int)(amount1 * _highwayTexture.Height),
-                    _highwayTexture.Width,
-                    Math.Max(1, (int)(amount2 * _highwayTexture.Height) -
-                                 (int)(amount1 * _highwayTexture.Height))
+                    sourceY,
+                    textureWidth,
+                    sourceHeight
                 );
 
                 Rectangle destination = new Rectangle(
@@ -201,6 +250,7 @@ namespace Guitar_Hero
             }
 
             DrawFrets(spriteBatch);
+
             spriteBatch.End();
         }
     }
