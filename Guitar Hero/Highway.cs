@@ -41,7 +41,7 @@ namespace Guitar_Hero
         private Vector2 bottomLeft = new Vector2(250, 650);
         private Vector2 bottomRight = new Vector2(950, 650);
 
-        
+
         //private BasicEffect effect;
 
         private Texture2D pixel;
@@ -71,31 +71,22 @@ namespace Guitar_Hero
 
             scrollPosition += scrollSpeed * deltaTime;
 
-            if (scrollPosition >= _highwayTexture.Height)
+            int textureHeight = _highwayTexture.Height;
+
+            scrollPosition %= textureHeight;
+
+            if (scrollPosition < 0)
             {
-                scrollPosition = 0f;
+                scrollPosition += textureHeight;
             }
         }
         private void DrawLine(SpriteBatch spriteBatch, Vector2 start, Vector2 end, Color color, float thickness)
         {
             float length = Vector2.Distance(start, end);
 
-            float rotation = MathF.Atan2(
-                end.Y - start.Y,
-                end.X - start.X
-            );
+            float rotation = MathF.Atan2(end.Y - start.Y, end.X - start.X);
 
-            spriteBatch.Draw(
-                pixel,
-                start,
-                null,
-                color,
-                rotation,
-                Vector2.Zero,
-                new Vector2(length, thickness),
-                SpriteEffects.None,
-                0f
-            );
+            spriteBatch.Draw(pixel, start, null, color, rotation, Vector2.Zero, new Vector2(length, thickness), SpriteEffects.None, 0f);
         }
 
         public void SetPosition(Viewport viewport)
@@ -114,21 +105,18 @@ namespace Guitar_Hero
 
            
             float highwayTopWidth = screenWidth * 0.14f;
+
             float highwayBottomWidth = screenWidth * 0.46f;
 
             topLeft = new Vector2(centreX - highwayTopWidth / 2f, topY);
-
             topRight = new Vector2(centreX + highwayTopWidth / 2f, topY );
+            bottomLeft = new Vector2(centreX - highwayBottomWidth / 2f, bottomY);
+            bottomRight = new Vector2(centreX + highwayBottomWidth / 2f, bottomY);
+        }
 
-            bottomLeft = new Vector2(
-                centreX - highwayBottomWidth / 2f,
-                bottomY
-            );
-
-            bottomRight = new Vector2(
-                centreX + highwayBottomWidth / 2f,
-                bottomY
-            );
+        public void SetFretPressed(int index, bool pressed)
+        {
+            fretRows[index] = pressed ? 1 : 0;
         }
         private void DrawFrets(SpriteBatch spriteBatch)
         {
@@ -140,20 +128,12 @@ namespace Guitar_Hero
                             (bottomLeft.Y - topLeft.Y);
 
             // Calculate highway edges at this height
-            float leftX = MathHelper.Lerp(
-                topLeft.X,
-                bottomLeft.X,
-                amountY
-            );
+            float leftX = MathHelper.Lerp(topLeft.X, bottomLeft.X, amountY);
 
-            float rightX = MathHelper.Lerp(
-                topRight.X,
-                bottomRight.X,
-                amountY
-            );
+            float rightX = MathHelper.Lerp(topRight.X, bottomRight.X, amountY);
 
             // Scale button dimensions with screen resolution
-            float buttonWidth = viewport.Width * 0.075f;
+            float buttonWidth = viewport.Width * 0.080f;
             float buttonHeight = viewport.Height * 0.06f;
 
             int sourceButtonWidth = _fretSheet.Width / columns;
@@ -164,18 +144,9 @@ namespace Guitar_Hero
                 // Find the centre of each lane
                 float laneAmount = (i + 0.5f) / 5f;
 
-                float x = MathHelper.Lerp(
-                    leftX,
-                    rightX,
-                    laneAmount
-                );
+                float x = MathHelper.Lerp(leftX, rightX, laneAmount);
 
-                Rectangle fretRect = new Rectangle(
-                    (int)(x - buttonWidth / 2f),
-                    (int)(fretY - buttonHeight / 2f),
-                    (int)buttonWidth,
-                    (int)buttonHeight
-                );
+                Rectangle fretRect = new Rectangle((int)(x - buttonWidth / 2f), (int)(fretY - buttonHeight / 2f), (int)buttonWidth, (int)buttonHeight);
 
                 // Select spritesheet column and row
                 int column = i;
@@ -215,11 +186,7 @@ namespace Guitar_Hero
                 // Calculate scrolling texture coordinates
                 int sourceY = (int)(amount1 * textureHeight + scrollPosition) % textureHeight;
 
-                int sourceHeight = Math.Max(
-                    1,
-                    (int)(amount2 * textureHeight) -
-                    (int)(amount1 * textureHeight)
-                );
+                int sourceHeight = Math.Max(1, (int)(amount2 * textureHeight) - (int)(amount1 * textureHeight));
 
                 // Prevent source rectangle from going outside the texture
                 if (sourceY + sourceHeight > textureHeight)
@@ -227,26 +194,11 @@ namespace Guitar_Hero
                     sourceHeight = textureHeight - sourceY;
                 }
 
-                Rectangle source = new Rectangle(
-                    0,
-                    sourceY,
-                    textureWidth,
-                    sourceHeight
-                );
+                Rectangle source = new Rectangle(0, sourceY, textureWidth, sourceHeight);
 
-                Rectangle destination = new Rectangle(
-                    (int)left1.X,
-                    (int)left1.Y,
-                    (int)width,
-                    (int)height + 1
-                );
+                Rectangle destination = new Rectangle((int)left1.X, (int)left1.Y, (int)width, (int)height + 1);
 
-                spriteBatch.Draw(
-                    _highwayTexture,
-                    destination,
-                    source,
-                    Color.White
-                );
+                spriteBatch.Draw(_highwayTexture, destination, source, Color.White);
             }
 
             DrawFrets(spriteBatch);

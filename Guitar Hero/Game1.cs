@@ -16,7 +16,7 @@ namespace Guitar_Hero
         Texture2D[] fretTextures = new Texture2D[5];
 
         Texture2D fretSheet;
-
+        GamePadState currentGamePadState, oldGamePadState;
         Texture2D ghScreenshot;
         Rectangle window;
         public Game1()
@@ -74,6 +74,60 @@ namespace Guitar_Hero
                 Exit();
 
             // TODO: Add your update logic here
+            oldGamePadState = currentGamePadState;
+            currentGamePadState = GamePad.GetState(PlayerIndex.One);
+            //GREEN
+            if (currentGamePadState.Buttons.A == ButtonState.Pressed && oldGamePadState.Buttons.A == ButtonState.Released)
+            {
+                // Handle A button press
+                highway.SetFretPressed(0, true);
+            }
+            if (currentGamePadState.Buttons.A == ButtonState.Released)
+            {
+                highway.SetFretPressed(0, false);
+            }
+
+            //RED
+            if (currentGamePadState.Buttons.B == ButtonState.Pressed && oldGamePadState.Buttons.B == ButtonState.Released)
+            {
+                // Handle A button press
+                highway.SetFretPressed(1, true);
+            }
+            if (currentGamePadState.Buttons.B == ButtonState.Released)
+            {
+                highway.SetFretPressed(1, false);
+            }
+
+            //YELLOW
+            if (currentGamePadState.Buttons.Y == ButtonState.Pressed && oldGamePadState.Buttons.Y == ButtonState.Released)
+            {
+                // Handle A button press
+                highway.SetFretPressed(2, true);
+            }
+            if (currentGamePadState.Buttons.Y == ButtonState.Released)
+            {
+                highway.SetFretPressed(2, false);
+            }
+            //BLUE
+            if (currentGamePadState.Buttons.X == ButtonState.Pressed && oldGamePadState.Buttons.X == ButtonState.Released)
+            {
+                // Handle A button press
+                highway.SetFretPressed(3, true);
+            }
+            if (currentGamePadState.Buttons.X == ButtonState.Released)
+            {
+                highway.SetFretPressed(3, false);
+            }
+            //ORANGE
+            if (currentGamePadState.Buttons.LeftShoulder == ButtonState.Pressed && oldGamePadState.Buttons.LeftShoulder == ButtonState.Released)
+            {
+                // Handle A button press
+                highway.SetFretPressed(4, true);
+            }
+            if (currentGamePadState.Buttons.LeftShoulder == ButtonState.Released)
+            {
+                highway.SetFretPressed(4, false);
+            }
             highway.Update(gameTime);
             base.Update(gameTime);
         }
