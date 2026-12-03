@@ -15,10 +15,15 @@ namespace Guitar_Hero
 
         Texture2D[] fretTextures = new Texture2D[5];
 
+        private Texture2D noteTexture;
+        private NoteRenderer noteRenderer;
+
         Texture2D fretSheet;
         GamePadState currentGamePadState, oldGamePadState;
         Texture2D ghScreenshot;
         Rectangle window;
+
+        private SongManager songManager;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -38,9 +43,14 @@ namespace Guitar_Hero
             _graphics.ApplyChanges();
             //Highway highway = new Highway(highwayTexture);
 
+            songManager = new SongManager();
+
+            songManager.LoadSongs();
+
             window = new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
             base.Initialize();
         }
+
 
         protected override void LoadContent()
         {
@@ -57,7 +67,7 @@ namespace Guitar_Hero
             //fretTextures[3] = Content.Load<Texture2D>("BlueFret");
             //fretTextures[4] = Content.Load<Texture2D>("OrangeFret");
 
-            ghScreenshot = Content.Load<Texture2D>("ghScreenshot2");
+            ghScreenshot = Content.Loasd<Texture2D>("ghScreenshot2");
 
             highway = new Highway(highwayTexture, fretSheet);
             
@@ -65,6 +75,9 @@ namespace Guitar_Hero
 
             highway.SetPosition(GraphicsDevice.Viewport);
 
+            noteTexture = Content.Load<Texture2D>("notes");
+
+            noteRenderer = new NoteRenderer(noteTexture);
 
         }
 
