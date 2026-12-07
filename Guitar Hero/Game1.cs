@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-
+using System.Collections.Generic;
 
 namespace Guitar_Hero
 {
@@ -17,6 +17,7 @@ namespace Guitar_Hero
 
         private Texture2D noteTexture;
         private NoteRenderer noteRenderer;
+        private List<ChartNote> testNotes;
 
         Texture2D fretSheet;
         GamePadState currentGamePadState, oldGamePadState;
@@ -67,7 +68,7 @@ namespace Guitar_Hero
             //fretTextures[3] = Content.Load<Texture2D>("BlueFret");
             //fretTextures[4] = Content.Load<Texture2D>("OrangeFret");
 
-            ghScreenshot = Content.Loasd<Texture2D>("ghScreenshot2");
+            ghScreenshot = Content.Load<Texture2D>("ghScreenshot2");
 
             highway = new Highway(highwayTexture, fretSheet);
             
@@ -78,6 +79,14 @@ namespace Guitar_Hero
             noteTexture = Content.Load<Texture2D>("notes");
 
             noteRenderer = new NoteRenderer(noteTexture);
+
+            // Create five test notes
+            testNotes = new List<ChartNote>();
+
+            for (int i = 0; i < 5; i++)
+            {
+                testNotes.Add(new ChartNote(i, 0, 0));
+            }
 
         }
 
@@ -155,8 +164,28 @@ namespace Guitar_Hero
 
             _spriteBatch.Draw(ghScreenshot, window, Color.White);
 
+
+
+            for (int i = 0; i < testNotes.Count; i++)
+            {
+                Rectangle destination = new Rectangle(
+                    100 + (i * 150),
+                    300,
+                    120,
+                    80
+                );
+
+                noteRenderer.Draw(
+                    _spriteBatch,
+                    testNotes[i],
+                    destination
+                );
+            }
+
             _spriteBatch.End();
             highway.Draw(_spriteBatch);
+
+
             base.Draw(gameTime);
         }
     }
