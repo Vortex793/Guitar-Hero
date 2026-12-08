@@ -168,18 +168,9 @@ namespace Guitar_Hero
 
             for (int i = 0; i < testNotes.Count; i++)
             {
-                Rectangle destination = new Rectangle(
-                    100 + (i * 150),
-                    300,
-                    120,
-                    80
-                );
+                Rectangle destination = new Rectangle(100 + (i * 150), 300, 120, 80);
 
-                noteRenderer.Draw(
-                    _spriteBatch,
-                    testNotes[i],
-                    destination
-                );
+                noteRenderer.Draw(_spriteBatch, testNotes[i], destination);
             }
 
             _spriteBatch.End();
