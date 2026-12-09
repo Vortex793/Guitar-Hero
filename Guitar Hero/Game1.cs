@@ -71,7 +71,7 @@ namespace Guitar_Hero
             ghScreenshot = Content.Load<Texture2D>("ghScreenshot2");
 
             highway = new Highway(highwayTexture, fretSheet);
-            
+
             highway.LoadContent(GraphicsDevice);
 
             highway.SetPosition(GraphicsDevice.Viewport);
@@ -80,14 +80,33 @@ namespace Guitar_Hero
 
             noteRenderer = new NoteRenderer(noteTexture);
 
-            // Create five test notes
-            testNotes = new List<ChartNote>();
 
-            for (int i = 0; i < 5; i++)
+            // Load songs and their MIDI notes
+            songManager = new SongManager();
+            songManager.LoadSongs();
+
+            // Print loaded notes in the Output window
+            foreach (Song song in songManager.Songs)
             {
-                testNotes.Add(new ChartNote(i, 0, 0));
-            }
+                System.Diagnostics.Debug.WriteLine($"Song: {song.Name}");
 
+                foreach (ChartNote note in song.Notes)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"Fret: {note.Fret}, " +
+                        $"Time: {note.TimeMs}, " +
+                        $"Sustain: {note.SustainMs}"
+                    );
+                }
+                // Create five test notes
+                testNotes = new List<ChartNote>();
+
+                for (int i = 0; i < 5; i++)
+                {
+                    testNotes.Add(new ChartNote(i, 0, 0));
+                }
+
+            }
         }
 
         protected override void Update(GameTime gameTime)
@@ -166,12 +185,12 @@ namespace Guitar_Hero
 
 
 
-            for (int i = 0; i < testNotes.Count; i++)
-            {
-                Rectangle destination = new Rectangle(100 + (i * 150), 300, 120, 80);
+            //for (int i = 0; i < testNotes.Count; i++)
+            //{
+            //    Rectangle destination = new Rectangle(100 + (i * 150), 300, 120, 80);
 
-                noteRenderer.Draw(_spriteBatch, testNotes[i], destination);
-            }
+            //    noteRenderer.Draw(_spriteBatch, testNotes[i], destination);
+            //}
 
             _spriteBatch.End();
             highway.Draw(_spriteBatch);

@@ -44,7 +44,9 @@ namespace Guitar_Hero
                 song.ChartPath = chartPath;
                 song.AudioPath = audioPath;
 
-                song.Notes = ChartLoader.LoadChart(chartPath);
+                string midiPath = Path.Combine(folder, "notes.mid");
+
+                song.Notes = MidiLoader.LoadMidi(midiPath);
 
                 Songs.Add(song);
             }

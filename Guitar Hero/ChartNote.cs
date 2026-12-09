@@ -8,17 +8,18 @@ namespace Guitar_Hero
 {
     public class ChartNote
     {
-
         public int Fret;
-        public int Tick;
-        public int Sustain;
+        public double TimeMs;
+        public double SustainMs;
 
-        public ChartNote(int fret, int tick, int sustain)
+        public bool IsHit;
+
+        public ChartNote(int fret, double timeMs, double sustainMs)
         {
             Fret = fret;
-            Tick = tick;
-            Sustain = sustain;
+            TimeMs = timeMs;
+            SustainMs = sustainMs;
+            IsHit = false;
         }
-
     }
 }
