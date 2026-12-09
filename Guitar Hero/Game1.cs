@@ -67,7 +67,7 @@ namespace Guitar_Hero
             //fretTextures[3] = Content.Load<Texture2D>("BlueFret");
             //fretTextures[4] = Content.Load<Texture2D>("OrangeFret");
 
-            ghScreenshot = Content.Loasd<Texture2D>("ghScreenshot2");
+            ghScreenshot = Content.Load<Texture2D>("ghScreenshot2");
 
             highway = new Highway(highwayTexture, fretSheet);
             
