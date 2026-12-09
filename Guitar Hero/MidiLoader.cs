@@ -1,52 +1,65 @@
-﻿
-using System;
-using System.Collections.Generic;
-
+﻿using System.Collections.Generic;
+using System.Linq;
 using Melanchall.DryWetMidi.Core;
 using Melanchall.DryWetMidi.Interaction;
 
 namespace Guitar_Hero
 {
+    public enum Difficulty
+    {
+        Easy,
+        Medium,
+        Hard,
+        Expert
+    }
+
     public class MidiLoader
     {
-        public static List<ChartNote> LoadMidi(string path)
+        public static List<ChartNote> LoadMidi(
+            string path,
+            Difficulty difficulty)
         {
             List<ChartNote> notes = new List<ChartNote>();
 
-            // Read MIDI file
             var midiFile = MidiFile.Read(path);
-
-            // Get tempo information
             var tempoMap = midiFile.GetTempoMap();
 
-            // Read every MIDI note
-            foreach (var midiNote in midiFile.GetNotes())
+            int basePitch = difficulty switch
             {
-                int pitch = Convert.ToInt32(
-                    midiNote.NoteNumber);
+                Difficulty.Easy => 60,
+                Difficulty.Medium => 72,
+                Difficulty.Hard => 84,
+                Difficulty.Expert => 96,
+                _ => 96
+            };
 
-                // Convert MIDI pitch into a fret
-                int fret = pitch - 60;
+            var guitarTrack = midiFile.GetTrackChunks()
+                .FirstOrDefault(track =>
+                    track.Events
+                        .OfType<SequenceTrackNameEvent>()
+                        .Any(e => e.Text == "PART GUITAR"));
 
-                // Only accept our five test pitches
+            if (guitarTrack == null)
+                return notes;
+
+            foreach (var midiNote in guitarTrack.GetNotes())
+            {
+                int fret = (int)midiNote.NoteNumber - basePitch;
+
                 if (fret < 0 || fret > 4)
                     continue;
 
-                // Convert MIDI timing into milliseconds
                 var startTime =
                     midiNote.TimeAs<MetricTimeSpan>(tempoMap);
 
                 var noteLength =
                     midiNote.LengthAs<MetricTimeSpan>(tempoMap);
 
-                // Create our game note
-                ChartNote note = new ChartNote(
+                notes.Add(new ChartNote(
                     fret,
                     startTime.TotalMilliseconds,
                     noteLength.TotalMilliseconds
-                );
-
-                notes.Add(note);
+                ));
             }
 
             return notes;

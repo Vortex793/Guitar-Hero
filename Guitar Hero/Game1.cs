@@ -1,7 +1,10 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Diagnostics;
 
 namespace Guitar_Hero
 {
@@ -55,6 +58,36 @@ namespace Guitar_Hero
 
         protected override void LoadContent()
         {
+
+            Debug.WriteLine("========== LOADCONTENT STARTED ==========");
+
+            Debug.WriteLine("========== MIDI TEST STARTED ==========");
+
+            string midiPath = Path.Combine(
+                AppContext.BaseDirectory,
+                "Content",
+                "Songs",
+                "MTAF",
+                "notes.mid"
+            );
+
+            Debug.WriteLine($"MIDI path: {midiPath}");
+            Debug.WriteLine($"File exists: {File.Exists(midiPath)}");
+
+            try
+            {
+                MidiInspector.Inspect(midiPath);
+                Debug.WriteLine("MIDI INSPECTION FINISHED");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"MIDI ERROR: {ex}");
+            }
+
+            // Your existing LoadContent code goes below here
+            _spriteBatch = new SpriteBatch(GraphicsDevice);
+
+
             _spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
@@ -98,6 +131,27 @@ namespace Guitar_Hero
                         $"Sustain: {note.SustainMs}"
                     );
                 }
+
+
+                //string midiPath = Path.Combine(AppContext.BaseDirectory, "Content", "Songs", "MTAF", "notes.mid");
+
+
+
+                //Debug.WriteLine("========== MIDI TEST ==========");
+                //Debug.WriteLine($"MIDI path: {midiPath}");
+                //Debug.WriteLine($"File exists: {File.Exists(midiPath)}");
+
+                //try
+                //{
+                //    MidiInspector.Inspect(midiPath);
+                //    Debug.WriteLine("MIDI INSPECTION FINISHED");
+                //}
+                //catch (Exception ex)
+                //{
+                //    Debug.WriteLine($"MIDI ERROR: {ex}");
+                //}
+                //Debug.WriteLine("MIDI INSPECTION FINISHED");
+
                 // Create five test notes
                 testNotes = new List<ChartNote>();
 
