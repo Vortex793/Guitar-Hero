@@ -46,10 +46,7 @@ namespace Guitar_Hero
 
                 string midiPath = Path.Combine(folder, "notes.mid");
 
-                song.Notes = MidiLoader.LoadMidi(
-    midiPath,
-    Difficulty.Expert
-);
+                song.Notes = MidiLoader.LoadGuitar(midiPath, Difficulty.Expert);
 
                 Songs.Add(song);
             }

@@ -7,37 +7,52 @@ namespace Guitar_Hero
 {
     public class MidiInspector
     {
-        public static void Inspect(string path)
+        public static void InspectGuitarDifficulties(string path)
         {
             var midiFile = MidiFile.Read(path);
 
-            int trackNumber = 0;
+            var guitarTrack = midiFile.GetTrackChunks()
+                .FirstOrDefault(track =>
+                    track.Events
+                        .OfType<SequenceTrackNameEvent>()
+                        .Any(e => e.Text == "PART GUITAR"));
 
-            foreach (var track in midiFile.GetTrackChunks())
+            if (guitarTrack == null)
             {
-                var nameEvent = track.Events
-                    .OfType<SequenceTrackNameEvent>()
-                    .FirstOrDefault();
+                Debug.WriteLine("PART GUITAR not found!");
+                return;
+            }
 
-                string trackName = nameEvent?.Text ?? "Unnamed track";
+            var notes = guitarTrack.GetNotes().ToList();
 
-                var notes = track.GetNotes().ToList();
+            Debug.WriteLine("===== GUITAR PITCH COUNTS =====");
 
-                Debug.WriteLine("--------------------------------");
-                Debug.WriteLine($"TRACK {trackNumber}");
-                Debug.WriteLine($"Name: {trackName}");
-                Debug.WriteLine($"Number of notes: {notes.Count}");
+            foreach (var group in notes
+                .GroupBy(n => (int)n.NoteNumber)
+                .OrderBy(g => g.Key))
+            {
+                Debug.WriteLine($"Pitch {group.Key}: {group.Count()} notes");
+            }
 
-                if (notes.Count > 0)
-                {
-                    Debug.WriteLine(
-                        $"Lowest pitch: {notes.Min(n => (int)n.NoteNumber)}");
+            Debug.WriteLine("===== DIFFICULTY COUNTS =====");
 
-                    Debug.WriteLine(
-                        $"Highest pitch: {notes.Max(n => (int)n.NoteNumber)}");
-                }
+            int[] difficultyPitches = { 60, 72, 84, 96 };
 
-                trackNumber++;
+            string[] difficulties =
+            {
+        "Easy", "Medium", "Hard", "Expert"
+    };
+
+            for (int i = 0; i < difficultyPitches.Length; i++)
+            {
+                int start = difficultyPitches[i];
+
+                int count = notes.Count(n =>
+                    (int)n.NoteNumber >= start &&
+                    (int)n.NoteNumber <= start + 4);
+
+                Debug.WriteLine(
+                    $"{difficulties[i]}: {count} notes");
             }
         }
     }

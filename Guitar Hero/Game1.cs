@@ -22,12 +22,26 @@ namespace Guitar_Hero
         private NoteRenderer noteRenderer;
         private List<ChartNote> testNotes;
 
+        private List<ChartNote> activeNotes;
         Texture2D fretSheet;
         GamePadState currentGamePadState, oldGamePadState;
         Texture2D ghScreenshot;
         Rectangle window;
 
+
+
         private SongManager songManager;
+
+
+
+
+
+        private System.Diagnostics.Stopwatch songClock =
+    new System.Diagnostics.Stopwatch();
+
+        private double songTimeMs = 0;
+
+        private float noteScrollSpeed = 300f;
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -70,13 +84,15 @@ namespace Guitar_Hero
                 "MTAF",
                 "notes.mid"
             );
+            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Expert);
 
+            Debug.WriteLine($"Loaded {activeNotes.Count} Expert notes");
             Debug.WriteLine($"MIDI path: {midiPath}");
             Debug.WriteLine($"File exists: {File.Exists(midiPath)}");
 
             try
             {
-                MidiInspector.Inspect(midiPath);
+                MidiInspector.InspectGuitarDifficulties(midiPath);
                 Debug.WriteLine("MIDI INSPECTION FINISHED");
             }
             catch (Exception ex)
@@ -161,6 +177,8 @@ namespace Guitar_Hero
                 }
 
             }
+
+            songClock.Start();
         }
 
         protected override void Update(GameTime gameTime)
@@ -223,6 +241,10 @@ namespace Guitar_Hero
             {
                 highway.SetFretPressed(4, false);
             }
+
+
+            songTimeMs = songClock.Elapsed.TotalMilliseconds;
+
             highway.Update(gameTime);
             base.Update(gameTime);
         }
@@ -246,6 +268,39 @@ namespace Guitar_Hero
             //    noteRenderer.Draw(_spriteBatch, testNotes[i], destination);
             //}
 
+
+
+
+
+
+
+
+
+            float strikeY = GraphicsDevice.Viewport.Height * 0.885f;
+
+            foreach (ChartNote note in activeNotes)
+            {
+                float noteY = strikeY -
+                    (float)((note.TimeMs - songTimeMs) / 1000.0)
+                    * noteScrollSpeed;
+
+                // Don't draw notes outside the visible highway.
+                if (noteY < 100 || noteY > GraphicsDevice.Viewport.Height)
+                    continue;
+
+                Vector2 position = highway.GetLaneCenter(
+                    note.Fret,
+                    noteY
+                );
+
+                noteRenderer.Draw(
+                    _spriteBatch,
+                    note,
+                    position,
+                    45f,
+                    30f
+                );
+            }
             _spriteBatch.End();
             highway.Draw(_spriteBatch);
 

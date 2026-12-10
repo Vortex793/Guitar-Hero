@@ -44,15 +44,19 @@ namespace Guitar_Hero
 
         }
 
-        public void Draw(
-           SpriteBatch spriteBatch,
-           ChartNote note,
-           Rectangle destination)
+        public void Draw(SpriteBatch spriteBatch, ChartNote note, Vector2 position, float width, float height)
         {
-            if (note.Fret < 0 || note.Fret >= _columns)
+            if (note.Fret < 0 || note.Fret > 4)
                 return;
 
             Rectangle source = GetSourceRectangle(note.Fret);
+
+            Rectangle destination = new Rectangle(
+                (int)(position.X - width / 2),
+                (int)(position.Y - height / 2),
+                (int)width,
+                (int)height
+            );
 
             spriteBatch.Draw(
                 _noteSheet,

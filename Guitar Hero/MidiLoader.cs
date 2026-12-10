@@ -15,7 +15,7 @@ namespace Guitar_Hero
 
     public class MidiLoader
     {
-        public static List<ChartNote> LoadMidi(
+        public static List<ChartNote> LoadGuitar(
             string path,
             Difficulty difficulty)
         {
@@ -52,13 +52,13 @@ namespace Guitar_Hero
                 var startTime =
                     midiNote.TimeAs<MetricTimeSpan>(tempoMap);
 
-                var noteLength =
+                var sustain =
                     midiNote.LengthAs<MetricTimeSpan>(tempoMap);
 
                 notes.Add(new ChartNote(
                     fret,
                     startTime.TotalMilliseconds,
-                    noteLength.TotalMilliseconds
+                    sustain.TotalMilliseconds
                 ));
             }
 
