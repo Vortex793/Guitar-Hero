@@ -18,7 +18,7 @@ namespace Guitar_Hero
         private int _rows = 5;
 
         // Row 2 contains the regular star-shaped notes
-        private int _noteRow = 2;
+        private int _noteRow = 0;
 
         public NoteRenderer(Texture2D noteSheet)
         {

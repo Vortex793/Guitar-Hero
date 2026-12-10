@@ -84,7 +84,7 @@ namespace Guitar_Hero
                 "MTAF",
                 "notes.mid"
             );
-            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Expert);
+            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Easy);
 
             Debug.WriteLine($"Loaded {activeNotes.Count} Expert notes");
             Debug.WriteLine($"MIDI path: {midiPath}");
@@ -253,28 +253,16 @@ namespace Guitar_Hero
         {
             GraphicsDevice.Clear(Color.Blue);
 
-            // TODO: Add your drawing code here
-            
+            // Draw the background screenshot.
             _spriteBatch.Begin();
-
             _spriteBatch.Draw(ghScreenshot, window, Color.White);
+            _spriteBatch.End();
 
+            // Draw the highway and fret buttons.
+            highway.Draw(_spriteBatch);
 
-
-            //for (int i = 0; i < testNotes.Count; i++)
-            //{
-            //    Rectangle destination = new Rectangle(100 + (i * 150), 300, 120, 80);
-
-            //    noteRenderer.Draw(_spriteBatch, testNotes[i], destination);
-            //}
-
-
-
-
-
-
-
-
+            // Draw notes ON TOP of the highway.
+            _spriteBatch.Begin();
 
             float strikeY = GraphicsDevice.Viewport.Height * 0.885f;
 
@@ -284,8 +272,10 @@ namespace Guitar_Hero
                     (float)((note.TimeMs - songTimeMs) / 1000.0)
                     * noteScrollSpeed;
 
-                // Don't draw notes outside the visible highway.
-                if (noteY < 100 || noteY > GraphicsDevice.Viewport.Height)
+                // Only draw notes within the highway's vertical range.
+                float highwayTop = GraphicsDevice.Viewport.Height * 0.43f;
+
+                if (noteY < highwayTop || noteY > GraphicsDevice.Viewport.Height)
                     continue;
 
                 Vector2 position = highway.GetLaneCenter(
@@ -297,13 +287,12 @@ namespace Guitar_Hero
                     _spriteBatch,
                     note,
                     position,
-                    45f,
-                    30f
+                    90f,
+                    62f
                 );
             }
-            _spriteBatch.End();
-            highway.Draw(_spriteBatch);
 
+            _spriteBatch.End();
 
             base.Draw(gameTime);
         }

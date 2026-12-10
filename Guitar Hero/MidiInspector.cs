@@ -34,25 +34,20 @@ namespace Guitar_Hero
                 Debug.WriteLine($"Pitch {group.Key}: {group.Count()} notes");
             }
 
-            Debug.WriteLine("===== DIFFICULTY COUNTS =====");
+            //Debug.WriteLine("===== DIFFICULTY COUNTS =====");
 
             int[] difficultyPitches = { 60, 72, 84, 96 };
 
             string[] difficulties =
-            {
-        "Easy", "Medium", "Hard", "Expert"
-    };
+            {"Easy", "Medium", "Hard", "Expert"};
 
             for (int i = 0; i < difficultyPitches.Length; i++)
             {
                 int start = difficultyPitches[i];
 
-                int count = notes.Count(n =>
-                    (int)n.NoteNumber >= start &&
-                    (int)n.NoteNumber <= start + 4);
+                int count = notes.Count(n => (int)n.NoteNumber >= start && (int)n.NoteNumber <= start + 4);
 
-                Debug.WriteLine(
-                    $"{difficulties[i]}: {count} notes");
+                Debug.WriteLine($"{difficulties[i]}: {count} notes");
             }
         }
     }
