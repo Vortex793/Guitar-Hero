@@ -30,7 +30,7 @@ namespace Guitar_Hero
         private int buttonHeight;
 
         private float scrollPosition = 0f;
-        private float scrollSpeed = -300f;
+        private float scrollSpeed = 300f;
 
         private Texture2D _highwayTexture;
         private Texture2D _fretSheet;
