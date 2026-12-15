@@ -30,7 +30,7 @@ namespace Guitar_Hero
         private int buttonHeight;
 
         private float scrollPosition = 0f;
-        private float scrollSpeed = 300f;
+        private float scrollSpeed = -300f;
 
         private Texture2D _highwayTexture;
         private Texture2D _fretSheet;
@@ -67,6 +67,16 @@ namespace Guitar_Hero
         }
         public void Update(GameTime gameTime)
         {
+
+
+            for (int i = 0; i < 5; i++)
+            {
+                if (hitFlashTimers[i] > 0)
+                {
+                    hitFlashTimers[i] -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                }
+            }
+
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             scrollPosition += scrollSpeed * deltaTime;
@@ -117,6 +127,15 @@ namespace Guitar_Hero
         public void SetFretPressed(int index, bool pressed)
         {
             fretRows[index] = pressed ? 1 : 0;
+        }
+        private float[] hitFlashTimers = new float[5];
+
+        public void SetFretHit(int index)
+        {
+            if (index < 0 || index >= 5)
+                return;
+
+            hitFlashTimers[index] = 0.15f;
         }
         private void DrawFrets(SpriteBatch spriteBatch)
         {
