@@ -185,7 +185,7 @@ namespace Guitar_Hero
         {
             spriteBatch.Begin(samplerState: SamplerState.LinearClamp);
 
-            int strips = 100;
+            int strips = 400;
 
             int textureHeight = _highwayTexture.Height;
             int textureWidth = _highwayTexture.Width;

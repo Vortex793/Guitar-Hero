@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace Guitar_Hero
 {
@@ -33,7 +34,13 @@ namespace Guitar_Hero
         private SongManager songManager;
 
 
+        private bool[] fretHeld = new bool[5];
 
+
+        private const double HitWindowMs = 100.0;
+
+        private KeyboardState currentKeyboardState;
+        private KeyboardState oldKeyboardState;
 
 
         private System.Diagnostics.Stopwatch songClock =
@@ -84,7 +91,7 @@ namespace Guitar_Hero
                 "MTAF",
                 "notes.mid"
             );
-            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Easy);
+            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Expert);
 
             Debug.WriteLine($"Loaded {activeNotes.Count} Expert notes");
             Debug.WriteLine($"MIDI path: {midiPath}");
@@ -189,6 +196,12 @@ namespace Guitar_Hero
             // TODO: Add your update logic here
             oldGamePadState = currentGamePadState;
             currentGamePadState = GamePad.GetState(PlayerIndex.One);
+
+            fretHeld[0] = currentGamePadState.Buttons.A == ButtonState.Pressed;
+            fretHeld[1] = currentGamePadState.Buttons.B == ButtonState.Pressed;
+            fretHeld[2] = currentGamePadState.Buttons.Y == ButtonState.Pressed;
+            fretHeld[3] = currentGamePadState.Buttons.X == ButtonState.Pressed;
+            fretHeld[4] = currentGamePadState.Buttons.LeftShoulder == ButtonState.Pressed;
             //GREEN
             if (currentGamePadState.Buttons.A == ButtonState.Pressed && oldGamePadState.Buttons.A == ButtonState.Released)
             {
@@ -242,13 +255,58 @@ namespace Guitar_Hero
                 highway.SetFretPressed(4, false);
             }
 
-
+            oldKeyboardState = currentKeyboardState;
+            currentKeyboardState = Keyboard.GetState();
+            bool strumPressed = currentKeyboardState.IsKeyDown(Keys.Space) && oldKeyboardState.IsKeyUp(Keys.Space);
+            if (strumPressed)
+            {
+                TryHitNote();
+            }
             songTimeMs = songClock.Elapsed.TotalMilliseconds;
 
             highway.Update(gameTime);
             base.Update(gameTime);
         }
+        private void TryHitNote()
+        {
+            ChartNote closestNote = null;
+            double smallestDifference = double.MaxValue;
 
+            foreach (ChartNote note in activeNotes)
+            {
+                if (note.IsHit)
+                    continue;
+
+                // Check whether the note is close enough to its hit time.
+                double difference = Math.Abs(note.TimeMs - songTimeMs);
+
+                if (difference > HitWindowMs)
+                    continue;
+
+                // Check whether the correct fret is being held.
+                if (!fretHeld[note.Fret])
+                    continue;
+
+                // Find the closest eligible note.
+                if (difference < smallestDifference)
+                {
+                    smallestDifference = difference;
+                    closestNote = note;
+                }
+            }
+
+            if (closestNote != null)
+            {
+                closestNote.IsHit = true;
+
+                Debug.WriteLine(
+                    $"HIT! Fret: {closestNote.Fret}, " +
+                    $"Timing error: {closestNote.TimeMs - songTimeMs} ms"
+                );
+
+                highway.SetFretHit(closestNote.Fret);
+            }
+        }
         protected override void Draw(GameTime gameTime)
         {
             GraphicsDevice.Clear(Color.Blue);
@@ -283,12 +341,25 @@ namespace Guitar_Hero
                     noteY
                 );
 
+                // Calculate how far the note is down the highway.
+                float amount = (noteY - highwayTop) /
+                               (strikeY - highwayTop);
+
+                // Keep the scale between 0 and 1.
+                amount = MathHelper.Clamp(amount, 0f, 1f);
+
+                // Notes are smaller near the top and larger near the bottom.
+                float scale = MathHelper.Lerp(0.65f, 1.25f, amount);
+
+                float noteWidth = 90f * scale;
+                float noteHeight = 62f * scale;
+
                 noteRenderer.Draw(
                     _spriteBatch,
                     note,
                     position,
-                    90f,
-                    62f
+                    noteWidth,
+                    noteHeight
                 );
             }
 
