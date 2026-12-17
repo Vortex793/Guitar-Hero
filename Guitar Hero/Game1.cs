@@ -91,7 +91,7 @@ namespace Guitar_Hero
                 "MTAF",
                 "notes.mid"
             );
-            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Easy);
+            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Expert);
 
             Debug.WriteLine($"Loaded {activeNotes.Count} Expert notes");
             Debug.WriteLine($"MIDI path: {midiPath}");

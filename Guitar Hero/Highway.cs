@@ -169,7 +169,14 @@ namespace Guitar_Hero
 
                 // Select spritesheet column and row
                 int column = i;
-                int row = fretRows[i];
+                int row;
+
+                if (hitFlashTimers[i] > 0)
+                    row = 2;
+                else if (fretRows[i] == 1)
+                    row = 1;
+                else
+                    row = 0;
 
                 Rectangle sourceRect = new Rectangle(column * sourceButtonWidth, row * sourceButtonHeight, sourceButtonWidth, sourceButtonHeight);
 
