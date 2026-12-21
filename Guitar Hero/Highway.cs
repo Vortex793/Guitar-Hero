@@ -207,6 +207,27 @@ namespace Guitar_Hero
 
             return new Vector2(centerX, y);
         }
+        public float GetLaneWidth(float y)
+        {
+            float amountY = (y - topLeft.Y) /
+                            (bottomLeft.Y - topLeft.Y);
+
+            amountY = MathHelper.Clamp(amountY, 0f, 1f);
+
+            float leftX = MathHelper.Lerp(
+                topLeft.X,
+                bottomLeft.X,
+                amountY
+            );
+
+            float rightX = MathHelper.Lerp(
+                topRight.X,
+                bottomRight.X,
+                amountY
+            );
+
+            return (rightX - leftX) / 5f;
+        }
         public void Draw(SpriteBatch spriteBatch)
         {
             spriteBatch.Begin(samplerState: SamplerState.LinearClamp);

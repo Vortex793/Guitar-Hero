@@ -13,6 +13,7 @@ namespace Guitar_Hero
         public double SustainMs;
 
         public bool IsHit;
+        public bool IsMissed { get; set; }
 
         public ChartNote(int fret, double timeMs, double sustainMs)
         {

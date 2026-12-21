@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Microsoft.Xna.Framework.Media;
 
 namespace Guitar_Hero
 {
@@ -29,7 +30,7 @@ namespace Guitar_Hero
         Texture2D ghScreenshot;
         Rectangle window;
 
-
+        private Song currentSong;
 
         private SongManager songManager;
 
@@ -91,7 +92,7 @@ namespace Guitar_Hero
                 "MTAF",
                 "notes.mid"
             );
-            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Easy);
+            activeNotes = MidiLoader.LoadGuitar(midiPath,Difficulty.Expert);
 
             Debug.WriteLine($"Loaded {activeNotes.Count} Expert notes");
             Debug.WriteLine($"MIDI path: {midiPath}");
@@ -114,6 +115,9 @@ namespace Guitar_Hero
             _spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
+
+
+            currentSong = Content.Load<Song>("Songs/MTAF/mtafBackingTrack");
 
             highwayTexture = Content.Load<Texture2D>("spiderHighway");
 
@@ -148,6 +152,7 @@ namespace Guitar_Hero
 
                 foreach (ChartNote note in song.Notes)
                 {
+
                     System.Diagnostics.Debug.WriteLine(
                         $"Fret: {note.Fret}, " +
                         $"Time: {note.TimeMs}, " +
@@ -201,75 +206,107 @@ namespace Guitar_Hero
             oldGamePadState = currentGamePadState;
             currentGamePadState = GamePad.GetState(PlayerIndex.One);
 
-            fretHeld[0] = currentGamePadState.Buttons.A == ButtonState.Pressed;
-            fretHeld[1] = currentGamePadState.Buttons.B == ButtonState.Pressed;
-            fretHeld[2] = currentGamePadState.Buttons.Y == ButtonState.Pressed;
-            fretHeld[3] = currentGamePadState.Buttons.X == ButtonState.Pressed;
-            fretHeld[4] = currentGamePadState.Buttons.LeftShoulder == ButtonState.Pressed;
-            //GREEN
-            if (currentGamePadState.Buttons.A == ButtonState.Pressed && oldGamePadState.Buttons.A == ButtonState.Released)
-            {
-                // Handle A button press
-                highway.SetFretPressed(0, true);
-            }
-            if (currentGamePadState.Buttons.A == ButtonState.Released)
-            {
-                highway.SetFretPressed(0, false);
-            }
-
-            //RED
-            if (currentGamePadState.Buttons.B == ButtonState.Pressed && oldGamePadState.Buttons.B == ButtonState.Released)
-            {
-                // Handle A button press
-                highway.SetFretPressed(1, true);
-            }
-            if (currentGamePadState.Buttons.B == ButtonState.Released)
-            {
-                highway.SetFretPressed(1, false);
-            }
-
-            //YELLOW
-            if (currentGamePadState.Buttons.Y == ButtonState.Pressed && oldGamePadState.Buttons.Y == ButtonState.Released)
-            {
-                // Handle A button press
-                highway.SetFretPressed(2, true);
-            }
-            if (currentGamePadState.Buttons.Y == ButtonState.Released)
-            {
-                highway.SetFretPressed(2, false);
-            }
-            //BLUE
-            if (currentGamePadState.Buttons.X == ButtonState.Pressed && oldGamePadState.Buttons.X == ButtonState.Released)
-            {
-                // Handle A button press
-                highway.SetFretPressed(3, true);
-            }
-            if (currentGamePadState.Buttons.X == ButtonState.Released)
-            {
-                highway.SetFretPressed(3, false);
-            }
-            //ORANGE
-            if (currentGamePadState.Buttons.LeftShoulder == ButtonState.Pressed && oldGamePadState.Buttons.LeftShoulder == ButtonState.Released)
-            {
-                // Handle A button press
-                highway.SetFretPressed(4, true);
-            }
-            if (currentGamePadState.Buttons.LeftShoulder == ButtonState.Released)
-            {
-                highway.SetFretPressed(4, false);
-            }
-
             oldKeyboardState = currentKeyboardState;
             currentKeyboardState = Keyboard.GetState();
+
+
+            fretHeld[0] = currentGamePadState.Buttons.A == ButtonState.Pressed || currentKeyboardState.IsKeyDown(Keys.D1); ;
+            fretHeld[1] = currentGamePadState.Buttons.B == ButtonState.Pressed || currentKeyboardState.IsKeyDown(Keys.D2); ;
+            fretHeld[2] = currentGamePadState.Buttons.Y == ButtonState.Pressed || currentKeyboardState.IsKeyDown(Keys.D3); ;
+            fretHeld[3] = currentGamePadState.Buttons.X == ButtonState.Pressed || currentKeyboardState.IsKeyDown(Keys.D4); ;
+            fretHeld[4] = currentGamePadState.Buttons.LeftShoulder == ButtonState.Pressed || currentKeyboardState.IsKeyDown(Keys.D5); ;
+
+            for (int i = 0; i < 5; i++)
+            {
+                highway.SetFretPressed(i, fretHeld[i]);
+            }
+
+            // 4. Strum check (Single press ONLY, using oldKeyboardState)
             bool strumPressed = currentKeyboardState.IsKeyDown(Keys.Space) && oldKeyboardState.IsKeyUp(Keys.Space);
             if (strumPressed)
             {
                 TryHitNote();
             }
-            songTimeMs = songClock.Elapsed.TotalMilliseconds;
 
+            songTimeMs = songClock.Elapsed.TotalMilliseconds;
+            
+            UpdateMissedNotes();
             highway.Update(gameTime);
             base.Update(gameTime);
+
+
+            //if (currentKeyboardState.IsKeyDown(Keys.D1) && oldKeyboardState.IsKeyUp(Keys.D1))
+            //{
+            //    highway.SetFretPressed(0, true);
+            //}
+            //else
+            //{
+            //    fretHeld[0] = false;
+            //}
+            ////GREEN
+            //if (currentGamePadState.Buttons.A == ButtonState.Pressed && oldGamePadState.Buttons.A == ButtonState.Released)
+            //{
+            //    // Handle A button press
+            //    highway.SetFretPressed(0, true);
+            //}
+            //if (currentGamePadState.Buttons.A == ButtonState.Released)
+            //{
+            //    highway.SetFretPressed(0, false);
+            //}
+
+            ////RED
+            //if (currentGamePadState.Buttons.B == ButtonState.Pressed && oldGamePadState.Buttons.B == ButtonState.Released)
+            //{
+            //    // Handle A button press
+            //    highway.SetFretPressed(1, true);
+            //}
+            //if (currentGamePadState.Buttons.B == ButtonState.Released)
+            //{
+            //    highway.SetFretPressed(1, false);
+            //}
+
+            ////YELLOW
+            //if (currentGamePadState.Buttons.Y == ButtonState.Pressed && oldGamePadState.Buttons.Y == ButtonState.Released)
+            //{
+            //    // Handle A button press
+            //    highway.SetFretPressed(2, true);
+            //}
+            //if (currentGamePadState.Buttons.Y == ButtonState.Released)
+            //{
+            //    highway.SetFretPressed(2, false);
+            //}
+            ////BLUE
+            //if (currentGamePadState.Buttons.X == ButtonState.Pressed && oldGamePadState.Buttons.X == ButtonState.Released)
+            //{
+            //    // Handle A button press
+            //    highway.SetFretPressed(3, true);
+            //}
+            //if (currentGamePadState.Buttons.X == ButtonState.Released)
+            //{
+            //    highway.SetFretPressed(3, false);
+            //}
+            ////ORANGE
+            //if (currentGamePadState.Buttons.LeftShoulder == ButtonState.Pressed && oldGamePadState.Buttons.LeftShoulder == ButtonState.Released)
+            //{
+            //    // Handle A button press
+            //    highway.SetFretPressed(4, true);
+            //}
+            //if (currentGamePadState.Buttons.LeftShoulder == ButtonState.Released)
+            //{
+            //    highway.SetFretPressed(4, false);
+            //}
+
+            //oldKeyboardState = currentKeyboardState;
+            //currentKeyboardState = Keyboard.GetState();
+            //bool strumPressed = currentKeyboardState.IsKeyDown(Keys.Space) && oldKeyboardState.IsKeyUp(Keys.Space);
+            //if (strumPressed)
+            //{
+            //    TryHitNote();
+            //}
+            //songTimeMs = songClock.Elapsed.TotalMilliseconds;
+
+            //highway.Update(gameTime);
+            //base.Update(gameTime);
         }
         private void TryHitNote()
         {
@@ -278,7 +315,7 @@ namespace Guitar_Hero
 
             foreach (ChartNote note in activeNotes)
             {
-                if (note.IsHit)
+                if (note.IsHit || note.IsMissed)
                     continue;
 
                 // Check whether the note is close enough to its hit time.
@@ -309,6 +346,23 @@ namespace Guitar_Hero
                 );
 
                 highway.SetFretHit(closestNote.Fret);
+            }
+        }
+        private void UpdateMissedNotes()
+        {
+            foreach (ChartNote note in activeNotes)
+            {
+                if (note.IsHit || note.IsMissed)
+                    continue;
+
+                if (songTimeMs > note.TimeMs + HitWindowMs)
+                {
+                    note.IsMissed = true;
+
+                    Debug.WriteLine(
+                        $"MISSED! Fret: {note.Fret}"
+                    );
+                }
             }
         }
         protected override void Draw(GameTime gameTime)
@@ -355,8 +409,10 @@ namespace Guitar_Hero
                 // Notes are smaller near the top and larger near the bottom.
                 float scale = MathHelper.Lerp(0.65f, 1.25f, amount);
 
-                float noteWidth = 90f * scale;
-                float noteHeight = 62f * scale;
+                float laneWidth = highway.GetLaneWidth(noteY);
+
+                float noteWidth = laneWidth * 0.80f;
+                float noteHeight = noteWidth * 0.65f;
 
                 noteRenderer.Draw(
                     _spriteBatch,
